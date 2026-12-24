@@ -8,6 +8,8 @@ Planning. There is no new firmware yet. The earlier transmit-only version is in 
 
 The recordings have been decoded: each button press is a short message with an address, a command, a counter and a checksum. The new version will generate these messages instead of replaying recordings.
 
+The design keeps the radio, the remote protocol and the Home Assistant entities separate, so other brands of fan can be added later.
+
 ## Documentation
 
 | Page | Contents |

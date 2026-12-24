@@ -17,17 +17,50 @@ The legacy controller worked about 95% of the time. These are the known weak poi
 ## Proposed files
 
 ```text
-ceiling-fan.yaml            device name, Wi-Fi, pins, list of fans
+ceiling-fan.yaml              device name, Wi-Fi, pins, list of fans
 packages/
-  base.yaml                 logging, API, updates
-  radio-cc1101.yaml         SPI, radio, transmitter, receiver
-  fan-remote.yaml           counter, sending, receive handling
-  fan-entities.yaml         fan, light and button entities
-components/fan_protocol.h   encode and decode, no ESPHome dependency
-tests/                      checks the protocol against the recordings
+  base.yaml                   logging, API, updates
+  radio-cc1101.yaml           SPI, radio, transmitter, receiver
+  send-queue.yaml             one shared queue for all fans
+  entities/                   fan, light and button building blocks
+  remotes/
+    six-speed-cct.yaml        the current remote: its protocol, commands and entities
+components/fan_protocols/
+  six_speed_cct.h             encode and decode for the current remote
+tests/                        checks each protocol against its recordings
 ```
 
-Each fan is one package entry with its own name, address and counter. All fans share one send queue, so commands never overlap on the radio.
+`six-speed-cct` is a placeholder until the fan's brand or model is known.
+
+Each fan is one package entry with its own name, remote type, address and counter. All fans share one send queue, so commands never overlap on the radio.
+
+## Supporting other fans and remotes
+
+Supporting another brand should mean adding files, not changing the radio, the queue or existing fans. The design has four separate layers:
+
+| Layer | Knows about | Changes for a new brand? |
+| --- | --- | --- |
+| Radio | Pins, frequency, sending and receiving pulses | No, if the brand uses on-off keying near 433 MHz |
+| Protocol | Turning a command into pulses, and pulses into a command | Only if the message format is new |
+| Remote | Command numbers and which buttons exist | Yes, one new file |
+| Entities | Home Assistant fan, light and buttons | Only for a feature not seen before |
+
+The layers pass named commands such as `speed_3` or `light_on`. Command numbers, counters and checksums stay inside the remote and protocol files. A remote lists only the features it has, so a 3-speed fan with no light shows no extra entities.
+
+To add a brand:
+
+1. Record every button several times, as was done for the current remote.
+2. Work out the message format, and reuse an existing protocol file if it matches.
+3. Add the remote file, plus a protocol file if needed.
+4. Add its recordings to the tests.
+
+Limits to expect:
+
+- **Other bands:** these modules are built for 433 MHz. A 315 MHz or 868 MHz remote needs a different module.
+- **Different frequencies:** the radio listens on one frequency at a time, so it could miss presses from a remote on another one.
+- **Secure remotes:** remotes with encrypted rolling codes may not be possible to support.
+
+The first version will include only the current remote. The layer boundaries will be in place from the start, but anything more general waits until there is a second remote to test it with.
 
 A trial configuration with one radio and three fans passed ESPHome 2026.12.1's configuration check and code generation for the ESP32-S3. It has not been compiled or run, and it is not in this repository.
 
@@ -55,7 +88,7 @@ If one controller cannot reach every room, add a second using the same packages.
 
 ## Build stages
 
-1. **Protocol code and tests.** Pass: the recordings decode and all 19 commands can be rebuilt. No hardware needed.
+1. **Protocol code and tests.** Set up the layers with the current remote as the first entry. Pass: the recordings decode and all 19 commands can be rebuilt. No hardware needed.
 2. **Receive with the CC1101.** Pass: presses from all three remotes decode cleanly, and their addresses are compared.
 3. **Send one command.** Pass: Light on and off work 20 times out of 20.
 4. **Test the counter.** Send dim up twice with the same counter, then twice with a changing one.
@@ -73,6 +106,7 @@ The legacy controller can stay in service until stage 5 passes.
 
 ## Open questions
 
+- What brand or model are the fans?
 - Did repeated dim presses work with the legacy controller?
 - Which ESP32-S3 board will be used?
 - Do the two new remotes have different addresses?
