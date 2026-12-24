@@ -56,7 +56,9 @@ This section comes from photos of the installed fan's receiver and motor control
 
 - **Light:** there are two matching driver boards and outputs marked `LEDW` and `LEDY`. This fits a light that mixes two sets of LEDs, probably cool and warm white, to make the WW, NW and DW settings.
 - **Buzzer:** a round black part looks like a buzzer. If the fan beeps when it accepts a command, that would be a quick way to test sending.
-- **Internal connections:** one plug-in board connects through pads marked `PWM1`, `PWM2`, `RX`, `TX`, `GND`, `D/R`, `C/B` and `5V`. `RX` and `TX` may be a serial link between the radio and motor sides.
+- **Radio receiver:** a small separate board with an antenna wire, a metal-can part that looks like a crystal, and one small chip. It has only about three solder joints to the main board, which would fit power, ground and one data line. It probably passes the raw signal on, and the microcontroller board decodes it.
+- **Microcontroller board:** the plug-in board next to the radio receiver. Its pads are marked `PWM1`, `PWM2`, `RX`, `TX`, `GND`, `D/R`, `C/B` and `5V`. `PWM1` and `PWM2` match the marks beside the two light driver boards. `RX` and `TX` may be a serial link to the motor board or a programming port. They do not appear to be the radio connection.
+- **Tuning:** a crystal-based receiver may accept only a narrow range of frequencies. If the CC1101 sends clean messages that the fan ignores, try small steps either side of 433.92 MHz.
 - **Remote address:** the photos do not show how the receiver is matched to its remote.
 
 ### Safety
