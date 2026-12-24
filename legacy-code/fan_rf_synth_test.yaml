@@ -1,0 +1,95 @@
+esphome:
+  name: fan_rf_synth_test
+  friendly_name: Fan RF Synth Test
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+logger:
+api:
+ota:
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "fan-rf-synth-fallback"
+    password: "fallback1234"
+
+captive_portal:
+
+# ---- RF TX ----
+remote_transmitter:
+  pin: GPIOXX         # <-- set this
+  carrier_duty_percent: 100%   # for 433MHz OOK modules, 100% is usually fine
+
+# Helper timings:
+# We'll "bucket" small timings into ~360us (S) and ~720us (L)
+substitutions:
+  S: "360"
+  L: "720"
+
+button:
+  # --------------------------------------------------------------------------
+  # CONTROL: your known-good raw command (LIGHT OFF)
+  # --------------------------------------------------------------------------
+  - platform: template
+    name: "CTRL - Light OFF (Raw)"
+    on_press:
+      - remote_transmitter.transmit_raw:
+          repeat:
+            times: 6
+            wait_time: 30ms
+          code: [
+            8127, -2448, 7395, -1041, 380, -683, 380, -679, 2895, -301, 371, -687, 374, -693, 369, -705, 758, -306, 756, -308, 754, -310, 752, -312, 361, -702, 750, -309, 754, -315, 747, -327, 356, -706, 356, -707, 356, -707, 355, -703, 360, -707, 746,
+            -318, 354, -708, 355, -718, 745, -320, 352, -706, 747, -321, 742, -322, 741, -323, 740, -325, 348, -709, 353, -720, 354, -709, 743, -321, 742, -326, 737, -327, 345, -718, 736, -328, 735, -329, 734, -342, 343, -679, 7346, -1088, 333, -729, 334, -728,
+            725, -339, 724, -340, 724, -335, 337, -731, 332, -725, 338, -740, 724, -340, 723, -341, 723, -335, 728, -341, 332, -731, 722, -342, 721, -343, 721, -353, 330, -733, 330, -732, 330, -732, 330, -733, 330, -732, 721, -342, 331, -732, 330, -743, 721, -343,
+            330, -733, 720, -344, 720, -338, 725, -345, 718, -346, 327, -735, 328, -745, 328, -734, 719, -345, 719, -346, 718, -346, 326, -731, 723, -347, 717, -347, 716, -360, 324, -698, 7330, -1104, 318, -745, 318, -744, 710, -354, 709, -355, 709, -350, 322,
+            -747, 316, -746, 317, -755, 708, -356, 708, -356, 707, -357, 706, -358, 315, -747, 706, -358, 706, -358, 705, -363, 320, -749, 314, -748, 315, -747, 315, -748, 315, -747, 707, -357, 316, -747, 316, -757, 707, -357, 316, -746, 707, -357, 707, -357, 706,
+            -358, 705, -359, 314, -748, 315, -758, 316, -747, 706, -358, 706, -358, 705, -360, 313, -748, 705, -359, 705, -359, 704, -372, 313, -709, 7318, -1116, 305, -757, 306, -756, 699, -366, 697, -367, 697, -367, 305, -758, 305, -756, 308, -765, 699, -364
+          ]
+
+  # --------------------------------------------------------------------------
+  # SYNTH/QUANTIZED: same command, but small timings snapped to S/L buckets.
+  # This is "synthetic-ish" (noise removed), while leaving the big framing intact.
+  # --------------------------------------------------------------------------
+  - platform: template
+    name: "SYNTH - Light OFF (Quantized)"
+    on_press:
+      - remote_transmitter.transmit_raw:
+          repeat:
+            times: 4
+            wait_time: 35ms
+          code: [
+            # Preamble + sync (kept as-is, rounded slightly)
+            8120, -2450, 7390, -1040,
+
+            # From here: small marks/spaces snapped to S/L buckets.
+            ${S}, -${L}, ${S}, -${L},
+            2895, -300, ${S}, -${L}, ${S}, -${L}, ${S}, -${L},
+
+            # --- the rest is the same raw structure but snapped ---
+            ${L}, -${S}, ${L}, -${S}, ${L}, -${S}, ${L}, -${S},
+            ${S}, -${L}, ${L}, -${S}, ${L}, -${S}, ${L}, -${S},
+            ${S}, -${L}, ${S}, -${L}, ${S}, -${L}, ${S}, -${L},
+            ${L}, -${S}, ${S}, -${L}, ${S}, -${L}, ${L}, -${S},
+            ${L}, -${S}, ${L}, -${S}, ${L}, -${S}, ${L}, -${S},
+            ${S}, -${L}, ${S}, -${L},
+
+            # Re-sync-ish gap chunk preserved
+            7345, -1090,
+
+            # Second block quantized
+            ${S}, -${L}, ${S}, -${L},
+            ${L}, -${S}, ${L}, -${S}, ${L}, -${S},
+            ${S}, -${L}, ${S}, -${L}, ${S}, -${L},
+
+            # Another preserved chunk (your captures clearly have multi-block framing)
+            7330, -1105,
+
+            # Tail block quantized (keep it shorter first — we can extend once proven)
+            ${S}, -${L}, ${S}, -${L},
+            ${L}, -${S}, ${L}, -${S}, ${L}, -${S}
+          ]
