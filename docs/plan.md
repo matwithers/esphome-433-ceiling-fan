@@ -24,13 +24,13 @@ packages/
   send-queue.yaml             one shared queue for all fans
   entities/                   fan, light and button building blocks
   remotes/
-    six-speed-cct.yaml        the current remote: its protocol, commands and entities
+    eh-lvma001.yaml           the current remote: its protocol, commands and entities
 components/fan_protocols/
-  six_speed_cct.h             encode and decode for the current remote
+  eh_lvma001.h                encode and decode for the current remote
 tests/                        checks each protocol against its recordings
 ```
 
-`six-speed-cct` is a placeholder until the fan's brand or model is known.
+The files are named after the [EH-LVMA001 receiver](hardware.md#fan-controller) in the installed fan.
 
 Each fan is one package entry with its own name, remote type, address and counter. All fans share one send queue, so commands never overlap on the radio.
 
@@ -106,7 +106,8 @@ The legacy controller can stay in service until stage 5 passes.
 
 ## Open questions
 
-- What brand or model are the fans?
+- Do the two new fans use the same EH-LVMA001 receiver?
+- Does the fan beep when it accepts a command?
 - Did repeated dim presses work with the legacy controller?
 - Which ESP32-S3 board will be used?
 - Do the two new remotes have different addresses?

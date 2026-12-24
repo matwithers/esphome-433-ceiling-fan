@@ -38,3 +38,29 @@ The earlier version used a standard ESP32 board with a basic 433 MHz transmitter
 - **Receiver:** the matching 4-pin board, on GPIO27. It made the recordings.
 
 The fan and this kit both use 433 MHz. The transmitter is a possible fallback if the CC1101 cannot control the fan, and the receiver could check what the CC1101 sends.
+
+## Fan controller
+
+This section comes from photos of the installed fan's receiver and motor controller. Nothing here has been measured.
+
+| Item | Detail |
+| --- | --- |
+| Receiver model | EH-LVMA001 |
+| Input | 220-240 V AC, 50 Hz, 300 mA max |
+| Motor output | 24 V DC, 38 W max |
+| Light output | 480 mA, 24 W max |
+| Motor board | EM-T15P001, dated 20231215 |
+| Motor control chip | LKS 32MC077EM8S8, with three TM4614A chips beside it |
+
+### What the photos suggest
+
+- **Light:** there are two matching driver boards and outputs marked `LEDW` and `LEDY`. This fits a light that mixes two sets of LEDs, probably cool and warm white, to make the WW, NW and DW settings.
+- **Buzzer:** a round black part looks like a buzzer. If the fan beeps when it accepts a command, that would be a quick way to test sending.
+- **Internal connections:** one plug-in board connects through pads marked `PWM1`, `PWM2`, `RX`, `TX`, `GND`, `D/R`, `C/B` and `5V`. `RX` and `TX` may be a serial link between the radio and motor sides.
+- **Remote address:** the photos do not show how the receiver is matched to its remote.
+
+### Safety
+
+**Do not open, probe or connect anything to this unit while it is wired to the mains.** It contains mains voltage, and its large capacitors can stay charged after the power is off. A USB lead from a computer to a live board could also be dangerous.
+
+The project controls the fan by radio only, so the unit never needs to be opened. The internal connections are recorded for reference. Using them would need a separate decision and an electrical safety check, including proof that the low-voltage side is isolated from the mains.
