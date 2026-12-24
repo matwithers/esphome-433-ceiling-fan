@@ -66,7 +66,7 @@ The legacy controller can stay in service until stage 5 passes.
 
 ## Risks
 
-- **Transmitting.** Several people report a CC1101 that [receives a fan remote but does not control the fan](https://community.home-assistant.io/t/cc1101-esp32-esphome-2026-5-1-ceiling-fan-rf-433mhz-signal-captured-but-transmit-not-working/1013275).
+- **Transmitting.** Several people report a CC1101 that [receives a fan remote but does not control the fan](https://community.home-assistant.io/t/cc1101-esp32-esphome-2026-5-1-ceiling-fan-rf-433mhz-signal-captured-but-transmit-not-working/1013275). The [legacy transmitter](hardware.md#legacy-hardware) is the fallback, and only the radio package would change.
 - **Repeated messages.** Another project found its fan [ignored a message identical to the last one](https://community.home-assistant.io/t/cc1101-native-component-tx-only-works-immediately-after-rx-of-real-remote-esphome-2026-6-4/1016328). This is untested here.
 - **Update order.** ESPHome 2026.12 needs [Home Assistant 2026.9 or newer first](https://community.home-assistant.io/t/esphome-2026-12-0-esp-idf-6-by-default-and-leaner-esp8266-builds-esphome-smart-home-made-simple/1040040). Otherwise entities on updated devices are removed and recreated.
 - **State drift.** The fan sends nothing back, so a missed message leaves Home Assistant wrong until the next command.
@@ -74,6 +74,7 @@ The legacy controller can stay in service until stage 5 passes.
 ## Open questions
 
 - Did repeated dim presses work with the legacy controller?
+- What is printed on the metal can of the legacy transmitter, R433A or R315A?
 - Which ESP32-S3 board will be used?
 - Do the two new remotes have different addresses?
 - Can one controller reach all three rooms?

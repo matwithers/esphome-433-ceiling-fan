@@ -73,4 +73,4 @@ Messages follow each other directly, with no extra gap. The on and off times dri
 - **Repeats:** how many messages one press sends. It is at least 5, but the longest recordings stop at the recorder's 384-value limit, partway through the fifth.
 - **Counter:** whether the fan ignores a message that repeats the last counter value.
 - **Held buttons:** what the remote sends while a dim button is held.
-- **Frequency:** the exact carrier frequency. The recordings contain timing only, and 433.92 MHz is assumed.
+- **Frequency:** the exact carrier frequency. The recordings contain timing only. 433.92 MHz is assumed, because the legacy transmitter was sold as a 433 MHz part. [Its marking should be checked](hardware.md#check-the-transmitters-frequency).
