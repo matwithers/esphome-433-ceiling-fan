@@ -2,6 +2,18 @@
 
 Replace the recorded signals in the legacy code with a small message generator, sent through ESPHome's built-in [`cc1101` component](https://esphome.io/components/cc1101/). The controller will also listen to the original remotes, so Home Assistant stays in step with them.
 
+## Decision: control by 433 MHz radio
+
+**Decided 24 December 2026.** The controller will use 433 MHz radio rather than an ESP32 wired inside the fan.
+
+The alternative was to place an ESP32 between the fan's [radio receiver and microcontroller boards](hardware.md#fan-controller). Radio was chosen because:
+
+- the same controller can support other brands of fan and other 433 MHz devices
+- one controller may cover several fans
+- the mains-powered unit in the fan stays unopened and unmodified
+
+The trade-off is that radio gives no confirmation from the fan, so Home Assistant's state can drift if a message is missed.
+
 ## What changes from the legacy code
 
 The legacy controller worked about 95% of the time. These are the known weak points:
