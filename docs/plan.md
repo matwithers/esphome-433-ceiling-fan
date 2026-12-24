@@ -74,7 +74,6 @@ The legacy controller can stay in service until stage 5 passes.
 ## Open questions
 
 - Did repeated dim presses work with the legacy controller?
-- What is printed on the metal can of the legacy transmitter, R433A or R315A?
 - Which ESP32-S3 board will be used?
 - Do the two new remotes have different addresses?
 - Can one controller reach all three rooms?

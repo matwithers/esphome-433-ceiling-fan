@@ -37,13 +37,4 @@ The earlier version used a standard ESP32 board with a basic 433 MHz transmitter
 - **Transmitter:** FS1000A type, on GPIO26. It controlled the fan about 95% of the time.
 - **Receiver:** the matching 4-pin board, on GPIO27. It made the recordings.
 
-Keep this hardware. It is a known working reference for checking what the CC1101 sends, and a fallback transmitter if the CC1101 cannot control the fan.
-
-### Check the transmitter's frequency
-
-The round metal can on an FS1000A sets its frequency and cannot be tuned. Read the marking on the real board:
-
-- **R433A:** a 433.92 MHz part. The fan accepted it, so 433.92 MHz is a good starting point for the CC1101.
-- **R315A:** a 315 MHz part. The fan would then probably use 315 MHz, and a CC1101 module built for 433 MHz would be a poor match.
-
-The can in the seller's photo appears to read R315A although the listing says 433 MHz. It may be a stock photo.
+The fan and this kit both use 433 MHz. The transmitter is a possible fallback if the CC1101 cannot control the fan, and the receiver could check what the CC1101 sends.
