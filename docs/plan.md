@@ -12,7 +12,7 @@ The alternative was to place an ESP32 between the fan's [radio receiver and micr
 - one controller may cover several fans
 - the mains-powered unit in the fan stays unopened and unmodified
 
-The trade-off is that radio gives no confirmation from the fan, so Home Assistant's state can drift if a message is missed.
+The trade-off is that radio gives no confirmation from the fan, so Home Assistant's state can drift if a message is missed. [Listening to the remotes](#keeping-home-assistant-in-step-with-the-remote) reduces this.
 
 ## What changes from the legacy code
 
@@ -84,8 +84,44 @@ A trial configuration with one radio and three fans passed ESPHome 2026.12.1's c
 | Light | On and off |
 | Light colour | WW, NW or DW |
 | Buttons | Dim up, dim down, reverse, sleep, and timers for 1, 3 and 6 hours |
+| Correction switch | Changes the state in Home Assistant without sending |
 
 Dimming and reverse are buttons because the messages carry no brightness level or direction.
+
+## Keeping Home Assistant in step with the remote
+
+**Requirement:** if someone uses the original remote, Home Assistant must show the change. For example, if Home Assistant turns the light on and the remote turns it off, Home Assistant must show it as off.
+
+The CC1101 listens whenever it is not sending. Each valid message is matched to a fan by its address, and updates that fan's state **without sending anything**.
+
+### What each button tells us
+
+| Buttons | Effect on the state in Home Assistant |
+| --- | --- |
+| Light on, Light off | Definite: sets the light on or off |
+| Speeds 1 to 6, Fan off | Definite: sets the speed, or off |
+| WW, NW, DW | Definite colour. Whether they also turn the light on needs testing |
+| Timers 1, 3 and 6 h | Start a matching countdown, then show the fan as off. What the timer turns off needs testing |
+| Sleep | Unknown until tested |
+| Reverse | One message for both directions, so probably a toggle. A missed press would leave the direction wrong |
+| Dim up, Dim down | Relative steps, so no brightness percentage can be shown reliably |
+
+Light and fan on/off are the reliable part. If a press is missed, the next definite command from either side puts the state right.
+
+### Rules
+
+- **Count each press once.** One press sends at least 5 copies of a message. Copies with the same command and counter that arrive close together are one press.
+- **Check before trusting.** Ignore messages with a bad checksum or an unknown address.
+- **Follow the counter.** After hearing the remote, the controller continues from the remote's counter value. This avoids sending a message identical to the last one the fan heard. A gap in the remote's own counter can also be logged as a likely missed press.
+- **Send sparingly.** The radio cannot listen while sending, about a quarter of a second per command at 5 messages. A remote press at that moment can be missed, so commands are kept short.
+- **Restore quietly.** After an ESP32 restart, show the last saved state and send nothing.
+- **Allow manual correction.** Each fan gets a "Correct state without sending" switch. While it is on, changes in Home Assistant update the state only. It turns itself off after a short time.
+
+### What it cannot know
+
+- Presses made while the ESP32 is off, out of range or sending.
+- A power cut to the fan, for example at a wall switch. How the fan starts up afterwards needs testing.
+- Whether the fan acted on a command, because it sends nothing back.
 
 ## Three fans
 
@@ -105,7 +141,7 @@ If one controller cannot reach every room, add a second using the same packages.
 3. **Send one command.** Pass: Light on and off work 20 times out of 20.
 4. **Test the counter.** Send dim up twice with the same counter, then twice with a changing one.
 5. **Add the entities.** Pass: every button works from Home Assistant, including quick presses in a row.
-6. **Follow the remotes.** Pass: using a remote updates Home Assistant without triggering another send.
+6. **Follow the remotes.** Pass: every definite button updates the right fan in Home Assistant 20 times out of 20, without triggering a send. Also test Sleep, the timers, Reverse, the colour buttons and a power cut, and record what the fan does.
 
 The legacy controller can stay in service until stage 5 passes.
 
@@ -114,13 +150,14 @@ The legacy controller can stay in service until stage 5 passes.
 - **Transmitting.** Several people report a CC1101 that [receives a fan remote but does not control the fan](https://community.home-assistant.io/t/cc1101-esp32-esphome-2026-5-1-ceiling-fan-rf-433mhz-signal-captured-but-transmit-not-working/1013275). The [legacy transmitter](hardware.md#legacy-hardware) is the fallback, and only the radio package would change.
 - **Repeated messages.** Another project found its fan [ignored a message identical to the last one](https://community.home-assistant.io/t/cc1101-native-component-tx-only-works-immediately-after-rx-of-real-remote-esphome-2026-6-4/1016328). This is untested here.
 - **Update order.** ESPHome 2026.12 needs [Home Assistant 2026.9 or newer first](https://community.home-assistant.io/t/esphome-2026-12-0-esp-idf-6-by-default-and-leaner-esp8266-builds-esphome-smart-home-made-simple/1040040). Otherwise entities on updated devices are removed and recreated.
-- **State drift.** The fan sends nothing back, so a missed message leaves Home Assistant wrong until the next command.
+- **State drift.** Listening to the remotes removes the main cause, but a missed press still leaves Home Assistant wrong until the next definite command.
 
 ## Open questions
 
 - Do the two new fans use the same EH-LVMA001 receiver?
 - Does the fan beep when it accepts a command?
 - Did repeated dim presses work with the legacy controller?
+- Is the fan ever switched off at the wall, and what state does it come back in?
 - Which ESP32-S3 board will be used?
 - Do the two new remotes have different addresses?
 - Can one controller reach all three rooms?

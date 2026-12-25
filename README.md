@@ -6,7 +6,7 @@ Control 433 MHz RF ceiling fans from Home Assistant, using an ESP32 running [ESP
 
 Planning. There is no new firmware yet. The earlier transmit-only version is in [`legacy-code/`](legacy-code/), along with recordings of every button on the remote.
 
-The recordings have been decoded: each button press is a short message with an address, a command, a counter and a checksum. The new version will generate these messages instead of replaying recordings.
+The recordings have been decoded: each button press is a short message with an address, a command, a counter and a checksum. The new version will generate these messages instead of replaying recordings. It will also listen to the original remotes, so Home Assistant shows changes made with them.
 
 The design keeps the radio, the remote protocol and the Home Assistant entities separate, so other brands of fan can be added later.
 
